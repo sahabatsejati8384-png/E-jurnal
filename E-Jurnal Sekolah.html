@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E-Jurnal Sekolah</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f4ee;--card:#fff;--ink:#1b2a2c;--mute:#5d6b6c;--line:#d9ded3;--acc:#2c4a9a;--acc-ink:#fff;--warn:#b4720f;--ok:#2f7a4d;--bad:#b23a3a;--chip:#e8ecdf;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141b1c;--card:#1c2627;--ink:#e8eee9;--mute:#9aa8a8;--line:#2f3c3d;--acc:#8fa8f0;--acc-ink:#101a3a;--warn:#e0a84a;--ok:#6fc28f;--bad:#e58585;--chip:#26332f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141b1c;--card:#1c2627;--ink:#e8eee9;--mute:#9aa8a8;--line:#2f3c3d;--acc:#8fa8f0;--acc-ink:#101a3a;--warn:#e0a84a;--ok:#6fc28f;--bad:#e58585;--chip:#26332f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 16px}
+h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.01em}
+h2{font-size:18px;font-weight:700;margin:0 0 12px}
+.who{font-size:13px;color:var(--mute);text-align:right}
+.who b{display:block;color:var(--ink);font-size:14px}
+nav{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:16px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font-weight:500;color:var(--mute);cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--acc);border-color:var(--acc);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
+.btn.ghost{background:none;color:var(--acc);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.del{background:none;color:var(--bad);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-bottom:10px}
+input,select,textarea{width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{min-height:70px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{font-size:26px;font-weight:800;display:block;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{background:var(--chip);border-radius:20px;padding:2px 10px;font-size:12.5px;font-weight:500}
+.chip.a{color:var(--bad)}.chip.h{color:var(--ok)}.chip.s{color:var(--warn)}
+.meta{font-size:13px;color:var(--mute)}
+.ttl{font-weight:700;font-size:16px}
+.note{border-left:3px solid var(--warn);padding:4px 10px;margin-top:8px;font-size:14px;background:var(--chip);border-radius:0 6px 6px 0}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500;font-size:13px}
+.scroll{overflow-x:auto}
+.empty{text-align:center;color:var(--mute);padding:28px 10px}
+.login{max-width:380px;margin:8vh auto 0}
+.login h1{font-size:28px;margin-bottom:4px}
+.demo{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:min(560px,94vw);padding:18px;max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:480px){.filters{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='ejurnal-v1';
+const dayStr=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
+const fmt=s=>{try{return new Date(s+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return s}};
+const seed=()=>({
+ kelas:['X IPA 1','X IPA 2','XI IPS 1'],
+ users:[
+  {u:'admin',p:'admin123',nama:'Admin Sekolah',role:'admin'},
+  {u:'sari',p:'guru123',nama:'Sari Wulandari, S.Pd',role:'guru'},
+  {u:'dimas',p:'guru123',nama:'Dimas Prakoso, S.Pd',role:'guru'},
+  {u:'rina',p:'wali123',nama:'Rina Kusuma, S.Pd',role:'wali',kelas:'X IPA 1'}],
+ jurnal:[
+  {id:1,tgl:dayStr(2),kelas:'X IPA 1',mapel:'Matematika',jam:'1-2',guru:'sari',materi:'Persamaan kuadrat dan akar-akarnya',hadir:30,sakit:1,izin:1,alpa:0,catatan:'Beberapa siswa perlu latihan tambahan.',wali:''},
+  {id:2,tgl:dayStr(1),kelas:'X IPA 1',mapel:'Fisika',jam:'3-4',guru:'dimas',materi:'Gerak lurus beraturan',hadir:29,sakit:2,izin:0,alpa:1,catatan:'',wali:'Sudah saya hubungi orang tua siswa yang alpa.'},
+  {id:3,tgl:dayStr(0),kelas:'X IPA 2',mapel:'Matematika',jam:'5-6',guru:'sari',materi:'Fungsi kuadrat dan grafiknya',hadir:31,sakit:0,izin:1,alpa:0,catatan:'Kelas kondusif.',wali:''}]
+});
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||!D.users)D=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+let me=null,tab='',fk='',fq='';
+const ROLE={admin:'Admin',guru:'Guru',wali:'Wali kelas'};
+const TABS={admin:[['ringkasan','Ringkasan'],['jurnal','Semua jurnal'],['pengguna','Pengguna'],['kelas','Kelas']],guru:[['jurnal','Jurnal saya']],wali:[['jurnal','Jurnal kelas'],['rekap','Rekap kehadiran']]};
+const nm=u=>(D.users.find(x=>x.u===u)||{nama:u}).nama;
+
+function render(){
+ const app=$('#app');
+ if(!me){
+  app.innerHTML=`<div class="login card"><h1>E-Jurnal Sekolah</h1><p class="meta">Masuk untuk mengisi dan memantau jurnal mengajar.</p>
+  <form id="lf" onsubmit="return false"><label>Nama pengguna<input id="lu" autocomplete="username"></label>
+  <label>Kata sandi<input id="lp" type="password" autocomplete="current-password"></label>
+  <div class="err" id="le"></div><button class="btn" id="lb" style="width:100%">Masuk</button></form>
+  <p class="meta" style="margin-top:16px">Akun contoh, ketuk untuk mengisi:</p>
+  <div class="demo"><button class="btn ghost sm" data-d="admin:admin123">Admin</button><button class="btn ghost sm" data-d="sari:guru123">Guru</button><button class="btn ghost sm" data-d="rina:wali123">Wali kelas</button></div></div>`;
+  $('#lb').onclick=()=>{const u=$('#lu').value.trim(),p=$('#lp').value;const x=D.users.find(a=>a.u===u&&a.p===p);
+   if(!x){$('#le').textContent='Nama pengguna atau kata sandi salah.';return}
+   me=x;tab=TABS[x.role][0][0];fk='';fq='';render()};
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const[a,c]=b.dataset.d.split(':');$('#lu').value=a;$('#lp').value=c});
+  return;
+ }
+ const tabs=TABS[me.role];
+ app.innerHTML=`<header class="top"><h1>E-Jurnal</h1><div class="row"><div class="who"><b>${esc(me.nama)}</b>${ROLE[me.role]}${me.kelas?' – '+esc(me.kelas):''}</div><button class="btn ghost sm" id="out">Keluar</button></div></header>
+ <nav>${tabs.map(t=>`<button class="${t[0]===tab?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</nav><main id="main"></main>`;
+ $('#out').onclick=()=>{me=null;render()};
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+ const v={ringkasan,jurnal,pengguna,kelas,rekap}[tab];v();
+}
+
+function list(rows,opts){
+ if(!rows.length)return '<div class="empty card">Belum ada jurnal. '+(opts.guru?'Ketuk Tambah jurnal untuk mulai mengisi.':'')+'</div>';
+ return rows.map(j=>`<div class="card"><div class="row"><div><div class="ttl">${esc(j.mapel)} – ${esc(j.kelas)}</div><div class="meta">${fmt(j.tgl)}, jam ke-${esc(j.jam)}, ${esc(nm(j.guru))}</div></div>
+ ${opts.guru?`<div class="row"><button class="btn ghost sm" data-e="${j.id}">Ubah</button><button class="btn del sm" data-x="${j.id}">Hapus</button></div>`:''}</div>
+ <p style="margin:8px 0 0">${esc(j.materi)}</p>
+ <div class="chips"><span class="chip h">Hadir ${j.hadir}</span><span class="chip s">Sakit ${j.sakit}</span><span class="chip s">Izin ${j.izin}</span><span class="chip a">Alpa ${j.alpa}</span></div>
+ ${j.catatan?`<div class="meta">Catatan guru: ${esc(j.catatan)}</div>`:''}
+ ${j.wali?`<div class="note"><b>Catatan wali kelas:</b> ${esc(j.wali)}</div>`:''}
+ ${opts.wali?`<div style="margin-top:8px"><button class="btn ghost sm" data-w="${j.id}">${j.wali?'Ubah':'Tambah'} catatan wali</button></div>`:''}</div>`).join('');
+}
+function bind(){
+ document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>form(+b.dataset.e));
+ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(confirm('Hapus jurnal ini?')){D.jurnal=D.jurnal.filter(j=>j.id!==+b.dataset.x);save();render()}});
+ document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>walinote(+b.dataset.w));
+}
+const sorted=a=>[...a].sort((x,y)=>y.tgl.localeCompare(x.tgl)||y.id-y.id);
+
+function ringkasan(){
+ const bln=new Date().toISOString().slice(0,7);
+ const st=[[D.jurnal.length,'Total jurnal'],[D.jurnal.filter(j=>j.tgl.startsWith(bln)).length,'Jurnal bulan ini'],[D.users.filter(u=>u.role==='guru').length,'Guru'],[D.kelas.length,'Kelas']];
+ $('#main').innerHTML=`<div class="grid">${st.map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
+ <div class="card" style="margin-top:12px"><h2>Pengisian jurnal per kelas</h2><div class="scroll"><table><tr><th>Kelas</th><th>Jurnal</th><th>Terakhir diisi</th></tr>
+ ${D.kelas.map(k=>{const r=sorted(D.jurnal.filter(j=>j.kelas===k));return `<tr><td>${esc(k)}</td><td>${r.length}</td><td>${r.length?fmt(r[0].tgl):'<span class="meta">Belum ada</span>'}</td></tr>`}).join('')}</table></div></div>`;
+}
+
+function jurnal(){
+ const g=me.role==='guru',w=me.role==='wali',a=me.role==='admin';
+ let rows=D.jurnal;
+ if(g)rows=rows.filter(j=>j.guru===me.u);
+ if(w)rows=rows.filter(j=>j.kelas===me.kelas);
+ if(a&&fk)rows=rows.filter(j=>j.kelas===fk);
+ if(fq)rows=rows.filter(j=>(j.mapel+j.materi+nm(j.guru)).toLowerCase().includes(fq.toLowerCase()));
+ $('#main').innerHTML=`<div class="row" style="margin-bottom:12px"><h2 style="margin:0">${g?'Jurnal mengajar saya':w?'Jurnal kelas '+esc(me.kelas):'Semua jurnal'}</h2>${g?'<button class="btn" id="add">Tambah jurnal</button>':''}</div>
+ <div class="filters">${a?`<select id="fk"><option value="">Semua kelas</option>${D.kelas.map(k=>`<option ${k===fk?'selected':''}>${esc(k)}</option>`).join('')}</select>`:'<span></span>'}<input id="fq" placeholder="Cari mapel, materi, atau guru" value="${esc(fq)}"></div>
+ <div id="lst">${list(sorted(rows),{guru:g,wali:w})}</div>`;
+ if(g)$('#add').onclick=()=>form();
+ if(a)$('#fk').onchange=e=>{fk=e.target.value;jurnal()};
+ $('#fq').oninput=e=>{fq=e.target.value;const p=e.target.selectionStart;jurnal();const f=$('#fq');f.focus();f.setSelectionRange(p,p)};
+ bind();
+}
+
+function form(id){
+ const j=id?D.jurnal.find(x=>x.id===id):{tgl:dayStr(0),kelas:D.kelas[0],mapel:'',jam:'',materi:'',hadir:0,sakit:0,izin:0,alpa:0,catatan:''};
+ const d=$('#dlg');
+ d.innerHTML=`<form method="dialog" id="jf"><h2>${id?'Ubah jurnal':'Tambah jurnal'}</h2>
+ <div class="grid"><label>Tanggal<input type="date" name="tgl" required value="${j.tgl}"></label>
+ <label>Kelas<select name="kelas">${D.kelas.map(k=>`<option ${k===j.kelas?'selected':''}>${esc(k)}</option>`).join('')}</select></label></div>
+ <div class="grid"><label>Mata pelajaran<input name="mapel" required value="${esc(j.mapel)}"></label><label>Jam ke-<input name="jam" required placeholder="1-2" value="${esc(j.jam)}"></label></div>
+ <label>Materi yang diajarkan<textarea name="materi" required>${esc(j.materi)}</textarea></label>
+ <div class="g4"><label>Hadir<input type="number" min="0" name="hadir" value="${j.hadir}"></label><label>Sakit<input type="number" min="0" name="sakit" value="${j.sakit}"></label><label>Izin<input type="number" min="0" name="izin" value="${j.izin}"></label><label>Alpa<input type="number" min="0" name="alpa" value="${j.alpa}"></label></div>
+ <label>Catatan guru (opsional)<textarea name="catatan">${esc(j.catatan)}</textarea></label>
+ <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="cx">Batal</button><button class="btn">Simpan jurnal</button></div></form>`;
+ d.showModal();
+ $('#cx').onclick=()=>d.close();
+ $('#jf').onsubmit=e=>{const f=Object.fromEntries(new FormData(e.target));
+  ['hadir','sakit','izin','alpa'].forEach(k=>f[k]=Math.max(0,parseInt(f[k])||0));
+  if(id)Object.assign(j,f);else D.jurnal.push({...f,id:Date.now(),guru:me.u,wali:''});
+  save();render()};
+}
+
+function walinote(id){
+ const j=D.jurnal.find(x=>x.id===id),d=$('#dlg');
+ d.innerHTML=`<form method="dialog" id="wf"><h2>Catatan wali kelas</h2><p class="meta">${esc(j.mapel)}, ${fmt(j.tgl)}</p>
+ <label>Catatan<textarea name="w" autofocus>${esc(j.wali)}</textarea></label>
+ <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="cx">Batal</button><button class="btn">Simpan catatan</button></div></form>`;
+ d.showModal();$('#cx').onclick=()=>d.close();
+ $('#wf').onsubmit=e=>{j.wali=new FormData(e.target).get('w').trim();save();render()};
+}
+
+function rekap(){
+ const rows=D.jurnal.filter(j=>j.kelas===me.kelas),by={};
+ rows.forEach(j=>{const m=by[j.mapel]=by[j.mapel]||{n:0,h:0,s:0,i:0,a:0};m.n++;m.h+=j.hadir;m.s+=j.sakit;m.i+=j.izin;m.a+=j.alpa});
+ const ks=Object.keys(by);
+ $('#main').innerHTML=`<h2>Rekap kehadiran ${esc(me.kelas)}</h2>`+(ks.length?`<div class="card scroll"><table><tr><th>Mapel</th><th>Pertemuan</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th></tr>
+ ${ks.map(k=>{const m=by[k];return `<tr><td>${esc(k)}</td><td>${m.n}</td><td>${m.h}</td><td>${m.s}</td><td>${m.i}</td><td>${m.a}</td></tr>`}).join('')}</table></div>`:'<div class="empty card">Belum ada data kehadiran untuk kelas ini.</div>');
+}
+
+function pengguna(){
+ $('#main').innerHTML=`<div class="card"><h2>Tambah pengguna</h2><form id="uf"><div class="grid"><label>Nama lengkap<input name="nama" required></label><label>Nama pengguna<input name="u" required></label><label>Kata sandi<input name="p" required></label>
+ <label>Peran<select name="role" id="ur"><option value="guru">Guru</option><option value="wali">Wali kelas</option><option value="admin">Admin</option></select></label>
+ <label id="uk" hidden>Kelas<select name="kelas">${D.kelas.map(k=>`<option>${esc(k)}</option>`).join('')}</select></label></div><div class="err" id="ue"></div><button class="btn">Simpan pengguna</button></form></div>
+ <div class="card scroll"><h2>Daftar pengguna</h2><table><tr><th>Nama</th><th>Peran</th><th>Kelas</th><th></th></tr>
+ ${D.users.map(u=>`<tr><td>${esc(u.nama)}<div class="meta">${esc(u.u)}</div></td><td>${ROLE[u.role]}</td><td>${esc(u.kelas||'-')}</td><td>${u.u===me.u?'':`<button class="btn del sm" data-du="${esc(u.u)}">Hapus</button>`}</td></tr>`).join('')}</table></div>`;
+ $('#ur').onchange=e=>$('#uk').hidden=e.target.value!=='wali';
+ $('#uf').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+  if(D.users.some(u=>u.u===f.u)){$('#ue').textContent='Nama pengguna sudah dipakai. Gunakan nama lain.';return}
+  if(f.role!=='wali')delete f.kelas;D.users.push(f);save();pengguna()};
+ document.querySelectorAll('[data-du]').forEach(b=>b.onclick=()=>{if(confirm('Hapus pengguna ini?')){D.users=D.users.filter(u=>u.u!==b.dataset.du);save();pengguna()}});
+}
+
+function kelas(){
+ $('#main').innerHTML=`<div class="card"><h2>Tambah kelas</h2><form id="kf" class="row" style="flex-wrap:nowrap"><input name="k" placeholder="Contoh: XII IPA 1" required style="margin:0"><button class="btn" style="white-space:nowrap">Simpan kelas</button></form></div>
+ <div class="card"><h2>Daftar kelas</h2>${D.kelas.map(k=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(k)}</span><button class="btn del sm" data-dk="${esc(k)}">Hapus</button></div>`).join('')||'<div class="empty">Belum ada kelas.</div>'}</div>`;
+ $('#kf').onsubmit=e=>{e.preventDefault();const k=new FormData(e.target).get('k').trim();if(k&&!D.kelas.includes(k)){D.kelas.push(k);save()}kelas()};
+ document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{if(confirm('Hapus kelas ini? Jurnal yang sudah ada tetap tersimpan.')){D.kelas=D.kelas.filter(k=>k!==b.dataset.dk);save();kelas()}});
+}
+render();
+</script>
+</body>
+</html>
